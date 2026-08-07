@@ -1,0 +1,10 @@
+{
+  "tipos": ["apartamento", "casa"],
+  "valor_maximo": 600000,
+  "bairros": [
+    "jardim das vertentes",
+    "vila sonia",
+    "butanta",
+    "bonfiglioli"
+  ]
+}

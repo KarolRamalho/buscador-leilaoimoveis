@@ -1,0 +1,44 @@
+name: Buscador de Leilões Semanal
+
+on:
+  schedule:
+    # Roda toda segunda-feira às 08:00 (horário de Brasília = UTC-3)
+    # cron usa UTC, então 08:00 BRT = 11:00 UTC
+    - cron: "0 11 * * 1"
+  workflow_dispatch: {}   # permite rodar manualmente pela aba Actions do GitHub
+
+jobs:
+  buscar-e-enviar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalar dependências
+        run: pip install -r requirements.txt
+
+      - name: Restaurar histórico de imóveis já enviados
+        uses: actions/cache@v4
+        with:
+          path: enviados.json
+          key: enviados-json-${{ github.run_id }}
+          restore-keys: enviados-json-
+
+      - name: Rodar o buscador
+        env:
+          TWILIO_ACCOUNT_SID: ${{ secrets.TWILIO_ACCOUNT_SID }}
+          TWILIO_AUTH_TOKEN: ${{ secrets.TWILIO_AUTH_TOKEN }}
+          TWILIO_WHATSAPP_FROM: ${{ secrets.TWILIO_WHATSAPP_FROM }}
+          WHATSAPP_TO: ${{ secrets.WHATSAPP_TO }}
+        run: python buscador_leiloes.py
+
+      - name: Salvar histórico atualizado
+        uses: actions/upload-artifact@v4
+        with:
+          name: enviados-json
+          path: enviados.json
